@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<title>para amanda </title>
+<style>
+  body {
+    background: #000;
+    color: #aa00ff;
+    font-family: monospace;
+    font-size: 16px;
+    padding: 20px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  input[type="text"] {
+    background: #000;
+    color: #aa00ff;
+    font-family: monospace;
+    font-size: 16px;
+    border: none;
+    outline: none;
+    width: 300px;
+  }
+  input[type="text"]::placeholder { color: #5a2a8a; }
+  #game { white-space: pre-wrap; line-height: 1.5; }
+  #input-area { margin-top: 10px; }
+  #kimi {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    cursor: pointer;
+    z-index: 999;
+    text-align: center;
+    background: #000;
+    border: 0px solid #aa00ff;
+    padding: 6px 12px 4px 12px;
+  }
+  #kimi-ascii {
+    margin: 0;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  #kimi-nome {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 4px;
+    color: #aa00ff;
+  }
+  .speech-bubble {
+    position: fixed;
+    background: #000;
+    border: 0px solid #aa00ff;
+    padding: 4px 12px;
+    font-family: monospace;
+    font-size: 13px;
+    color: #aa00ff;
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="input-area" style="display:none">
+<span>&gt; </span><input type="text" id="inp" autocomplete="off" spellcheck="false"/>
+</div>
+
+<div id="kimi">
+  <pre id="kimi-ascii"></pre>
+  <div id="kimi-nome">KIMI</div>
+</div>
+
+<script>
+const gatoFaces = [
+  [ "  /\\_/\\  ", " ( o.o ) ", "  > ^ <  ", " /|   |\\ " ],
+  [ "  /\\_/\\  ", " ( -.- ) ", "  > ^ <  ", " /|   |\\ " ],
+  [ "  /\\_/\\  ", " ( ^.^ )~", "  > ^ <  ", " /|   |\\ " ],
+  [ "  /\\_/\\  ", "~( ^.^ ) ", "  > ^ <  ", " /|   |\\ " ],
+  [ "  /\\_/\\  ", " ( ^ω^ ) ", "  / >🐟<   ", " /|   |\\ " ],
+  [ "  /\\_/\\  ", " ( -.- ) zzz", "  > u <  ", " /|   |\\ " ]
+];
+
+let faceIndex = 0;
+const kimiAscii = document.getElementById("kimi-ascii");
+
+function atualizarGato() {
+  kimiAscii.textContent = gatoFaces[faceIndex].join("\n");
+}
+
+function trocarFace() {
+  faceIndex = (faceIndex + 1) % gatoFaces.length;
+  atualizarGato();
+}
+setInterval(trocarFace, 5000);
+atualizarGato();
+
+const frasesKimi = [
+  "miau", "te amo", "purrr...", "dengo", "lambeijo",
+  "ronrom", "me abraça", "amor", "fica", "que bom",
+  "coração", "mordida de amor", "grr", "lambe", "cheirinho",
+  "feliz", "Kimi ama", "pspsps", "delícia", "cafuné?",
+  "seu cheiro", "luz", "sim", "eu confio", "miau"
+];
+
+let bolhaAtiva = null;
+
+function kimiFalar() {
+  if (bolhaAtiva) bolhaAtiva.remove();
+  const frase = frasesKimi[Math.floor(Math.random() * frasesKimi.length)];
+  const bubble = document.createElement("div");
+  bubble.className = "speech-bubble";
+  bubble.textContent = `💜 ${frase}`;
+  document.body.appendChild(bubble);
+  bolhaAtiva = bubble;
+
+  const gatoRect = document.getElementById("kimi").getBoundingClientRect();
+  bubble.style.bottom = (window.innerHeight - gatoRect.top + 10) + "px";
+  bubble.style.right = (window.innerWidth - gatoRect.right + 30) + "px";
+
+  setTimeout(() => {
+    if (bubble) bubble.remove();
+    if (bolhaAtiva === bubble) bolhaAtiva = null;
+  }, 1700);
+}
+
+document.getElementById("kimi").addEventListener("click", (e) => {
+  e.stopPropagation();
+  kimiFalar();
+});
+
+// ============================================================
+// ENIGMAS ATUALIZADOS (conforme seus novos textos)
+// ============================================================
+const G = document.getElementById('game');
+const inputArea = document.getElementById('input-area');
+const inp = document.getElementById('inp');
+
+let fase = 0;
+let erros = 0;
+let digitandoAtual = false;
+
+const enigmas = [
+  {
+    intro: [
+      "para amanda",
+      "========================",
+      "",
+      "parabens vc passou para o enigma final",
+      "agr resolva mais 5 enigmas simples (eu peguei leve kkk)",
+      "",
+      "[1 de 5]",
+      "------------------------",
+      "",
+      "  Nao sou beijo,",
+      "  mas sempre venho antes dele.",
+      "",
+      "  As vezes apertado,",
+      "  as vezes demorado.",
+      "",
+      "  E mesmo quando voce ameaca morder,",
+      "  eu continuo querendo mais.",
+      "",
+      "  o que sou?",
+      "",
+      "",
+      "------------------------",
+    ],
+    certas: ["abraco","abraço","um abraco","um abraço"],
+    dica1: "  dica: e algo que os bracos fazem quando o coracao esta cheio.",
+    dica2: "  dica: vc sempre faz isso toda vez que vc me encontra.",
+    acerto: [
+      "",
+      "  'abraco. claro.",
+      "   eu precisaria de uns tres agora, so para te lembrar.",
+      "   proximo.'",
+      "",
+    ],
+  },
+  {
+    intro: [
+      "",
+      "[2 de 5]",
+      "------------------------",
+      "",
+      "  Nao deixa marca pra sempre,",
+      "  mas deixa arrepio.",
+      "",
+      "  Tem vezes que comeca brincando",
+      "  e termina comigo totalmente rendido.",
+      "",
+      "  Voce gosta de dar /ᐠ｡ꞈ｡ᐟ| .",
+      "  Eu gosto de receber.",
+      "",
+      "  o que sou?",
+      "",
+      "",
+      "------------------------",
+    ],
+    certas: ["mordida","uma mordida","morder","a mordida"],
+    dica1: "  dica: envolve dentes. mas e de carinho.",
+    dica2: "  dica: voce faz isso em mim. mas eu gosto.",
+    acerto: [
+      "",
+      "  'mordida. e claro que é voce.",
+      "",
+    ],
+  },
+  {
+    intro: [
+      "",
+      "[3 de 5]",
+      "------------------------",
+      "",
+      "  Nao e conversa,",
+      "  mas mesmo assim mexe comigo.",
+      "",
+      "  Na sexta,",
+      "  eu queria te ouvir voce de um jeito diferente.",
+      "  mas nao vou poder te ouvir",
+      "  talvez minha parte favorita",
+      "  nem seja a letra.",
+      "",
+      "  o que eu sou sou?",
+      "",
+      "",
+      "------------------------",
+    ],
+    certas: ["cantar","vai cantar","cantando","canto","o canto"],
+    dica1: "  dica: e algo que envolve a voz e musica.",
+    dica2: "  dica: vc vai fazer isso nessa semana. no palco, talvez.",
+    acerto: [
+      "",
+      "  'cantar. isso.",
+      "   ta nervosa?",
+      "   mas fica mais facil saber",
+      "   que tem alguem torcendo por vc <3 .'",
+      "",
+    ],
+  },
+  {
+    intro: [
+      "",
+      "[4 de 5]",
+      "------------------------",
+      "",
+      "  Existe uma coisa",
+      "  que voce insiste em trocar.",
+      "",
+      "",
+      "  Mesmo assim,",
+      "  acabou virando algo tao seu",
+      "  que hoje eu lembro de voce quando escuto ele.",
+      "",
+      "  o que eu sou eu?",
+      "",
+      "",
+      "",
+      "------------------------",
+    ],
+    certas: ["maio","mes de maio","o mes de maio"],
+    dica1: "  dica: tem 12 irmaos e é o quinto filho.",
+    dica2: "  dica: ela sempre acha que e março.",
+    acerto: [
+      "",
+      "  'maio. e nao março, Amanda.",
+      "   preciso ficar de olho para te corrigir rsrs",
+      "",
+    ],
+  },
+  {
+    intro: [
+      "",
+      "[ 5 de 5]",
+      "------------------------",
+      "",
+      "  Existe um filme",
+      "  que era pra ter feito parte do nosso primeiro encontro.",
+      "",
+      "  Mas a 'gente' se confundiu no mês né?",
+      "  e acabou trocando naquele dia.",
+      "",
+      "  So que eu quero te convidar pela experiencia",
+      "  que eu ainda quero ter com voce.",
+      "",
+      "  Dia 30,",
+      "  corredores infinitos,",
+      "  luzes amarelas.",
+      "",
+      "  voce quer assitir Backrooms comigo?",
+      "",
+      "  30 de MAIO",
+      "",
+      "------------------------",
+      "",
+      "",
+      "",
+    ],
+    certas: ["sim"],
+    dica1: "",
+    dica2: "",
+    acerto: [
+      "",
+      "================================================================",
+      "",
+      " 'sim'.",
+      "",
+      "  quando vc terminar me avise ",
+      "  e tbm avise se vc realmente escreveu 'sim'",
+      "",
+      "================================================================",
+      "",
+      "  fim. bom ",
+      "",
+      "  comecos sao assim",
+      "  um abraços, mordidas, mes errados",
+      "  e um pouco de nervosismo .",
+      "",
+      "",
+      "================================================================",
+      "",
+      "  [reiniciar ]",
+      "",
+    ],
+    final: true,
+  },
+];
+
+let modoFiltroSim = false;
+
+function aplicarFiltroSim(valorAtual) {
+  if (!modoFiltroSim) return valorAtual;
+  const lower = valorAtual.toLowerCase();
+  const target = "sim";
+  let resultado = "";
+  for (let i = 0; i < lower.length && i < target.length; i++) {
+    if (lower[i] === target[i]) {
+      resultado += lower[i];
+    } else {
+      if (i === 0 && lower[0] !== 's') return "s";
+      break;
+    }
+  }
+  if (resultado.length > 3) resultado = resultado.slice(0, 3);
+  return resultado;
+}
+
+// ============================================================
+// ENGINE DE TEXTO
+// ============================================================
+function printLinhas(linhas, cb, i) {
+  i = i || 0;
+  if(i >= linhas.length) { if(cb) cb(); return; }
+  const linha = linhas[i];
+  if(linha === "") {
+    G.textContent += "\n";
+    setTimeout(() => printLinhas(linhas, cb, i+1), 30);
+  } else {
+    let j = 0;
+    digitandoAtual = true;
+    function next() {
+      if(j < linha.length) {
+        G.textContent += linha[j++];
+        setTimeout(next, 12);
+      } else {
+        G.textContent += "\n";
+        digitandoAtual = false;
+        setTimeout(() => printLinhas(linhas, cb, i+1), 35);
+      }
+    }
+    next();
+  }
+}
+
+function mostrarInput() {
+  inputArea.style.display = 'block';
+  inp.value = '';
+  inp.placeholder = '';
+  inp.focus();
+}
+
+function ocultarInput() {
+  inputArea.style.display = 'none';
+}
+
+function iniciarFase(n) {
+  fase = n;
+  erros = 0;
+  modoFiltroSim = (n === 4);
+  printLinhas(enigmas[n].intro, () => mostrarInput());
+}
+
+function processarResposta(resp) {
+  const e = enigmas[fase];
+  
+  let respostaFinal = resp;
+  if (modoFiltroSim) {
+    respostaFinal = aplicarFiltroSim(resp);
+    if (respostaFinal !== "sim") {
+      G.textContent += "> " + resp + "\n\n";
+      G.textContent += "  apenas 'sim' importa agora.\n\n";
+      mostrarInput();
+      return;
+    }
+  }
+  
+  const ok = e.certas.some(c => respostaFinal === c);
+
+  G.textContent += "> " + resp + "\n\n";
+  ocultarInput();
+
+  if(ok) {
+    printLinhas(e.acerto, () => {
+      if(e.final) {
+        mostrarInput();
+        inp.placeholder = "enter para recomecar...";
+        inp.addEventListener('keydown', function restart(ev) {
+          if(ev.key === 'Enter') {
+            inp.removeEventListener('keydown', restart);
+            inp.placeholder = '';
+            G.textContent = '';
+            iniciarFase(0);
+          }
+        });
+      } else {
+        setTimeout(() => iniciarFase(fase + 1), 400);
+      }
+    });
+  } else {
+    erros++;
+    G.textContent += "  resposta errada.\n\n";
+    if(erros === 1 && e.dica1) G.textContent += e.dica1 + "\n\n";
+    else if(erros >= 2 && e.dica2) G.textContent += e.dica2 + "\n\n";
+    mostrarInput();
+  }
+}
+
+// ============================================================
+// EVENTOS DO INPUT com filtro letra a letra
+// ============================================================
+inp.addEventListener('input', function(e) {
+  if (modoFiltroSim && fase === 4) {
+    const filtrado = aplicarFiltroSim(e.target.value);
+    if (filtrado !== e.target.value) {
+      inp.value = filtrado;
+    }
+  }
+});
+
+inp.addEventListener('keydown', function(ev) {
+  if(ev.key === 'Enter') {
+    let val = inp.value.trim().toLowerCase();
+    if(!val || digitandoAtual) return;
+    if (modoFiltroSim && fase === 4) {
+      val = aplicarFiltroSim(val);
+      if (val !== "sim") {
+        G.textContent += "> " + inp.value + "\n\n";
+        G.textContent += "  apenas 'sim' importa agora.\n\n";
+        inp.value = "";
+        mostrarInput();
+        return;
+      }
+    }
+    processarResposta(val);
+  }
+});
+
+G.textContent = "carregando...\n\n";
+setTimeout(() => { G.textContent = ''; iniciarFase(0); }, 600);
+</script>
+</body>
+</html>
